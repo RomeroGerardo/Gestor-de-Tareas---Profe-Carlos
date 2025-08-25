@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Tareas</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background-color: #f2f2f2; }
+        .completada { color: green; font-weight: bold; }
+        .pendiente { color: red; font-weight: bold; }
+        .urgente { color: orange; font-weight: bold; }
+        a { margin: 0 5px; text-decoration: none; }
+        .flash { color: #d9534f; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Mis Tareas</h1>
+    <a href="/logout">Cerrar sesión</a>
+
+    <br><br>
+
+    <!-- Mostrar mensajes flash -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Formulario para agregar nueva tarea -->
+    <form action="/agregar" method="POST">
+        <input type="text" name="tarea" placeholder="Nueva tarea" required>
+        <button type="submit">Agregar</button>
+    </form>
+
+    <br>
+
+    <!-- Formulario para filtrar tareas -->
+    <form action="/filtrar" method="POST">
+        <input type="text" name="filtro" placeholder="Filtrar por nombre" required>
+        <button type="submit">Filtrar</button>
+    </form>
+
+    <!-- Tabla de tareas -->
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tarea</th>
+                <th>Estado</th>
+                <th>Urgente</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tarea in tareas %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ tarea.title }}</td>
+                <td>
+                    {% if tarea.completed %}
+                        <span class="completada">✔ Completada</span>
+                    {% else %}
+                        <span class="pendiente">✖ Pendiente</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if tarea.urgent %}
+                        <span class="urgente">Urgente</span>
+                    {% else %}
+                        <a href="{{ url_for('urgente', task_id=tarea.id) }}">Marcar como urgente</a>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not tarea.completed %}
+                        <a href="{{ url_for('completar', task_id=tarea.id) }}">Completar</a>
+                    {% endif %}
+                    <a href="{{ url_for('eliminar', task_id=tarea.id) }}" onclick="return confirm('¿Estás seguro de que deseas eliminar esta tarea?');">Eliminar</a>
+                    <a href="{{ url_for('editar', task_id=tarea.id) }}" onclick="return confirm('¿Deseas editar esta tarea?');">Editar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
